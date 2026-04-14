@@ -33,8 +33,8 @@ public class SecurityConfig {
                 // ── 3. Reglas de autorización por endpoint ──────────────────────────────
                 .authorizeHttpRequests(auth -> auth
 
-                        // Endpoints de actuator y H2 console: acceso libre (solo para desarrollo)
-                        .requestMatchers("/actuator/**", "/h2-console/**").permitAll()
+                        // Endpoints de actuator: acceso libre (solo para desarrollo)
+                        .requestMatchers("/actuator/**").permitAll()
 
                         // Crear una orden: solo ADMIN puede hacerlo
                         .requestMatchers(HttpMethod.POST, "/api/orders").hasRole("ADMIN")
