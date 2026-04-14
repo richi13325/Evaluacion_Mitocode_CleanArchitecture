@@ -2,6 +2,7 @@ package com.mfpe.integration;
 
 import com.mfpe.command.AddItemToOrderCommand;
 import com.mfpe.command.CreateOrderCommand;
+import com.mfpe.config.TestSecurityConfig;
 import com.mfpe.exception.OrderDomainException;
 import com.mfpe.model.entity.Order;
 import com.mfpe.model.enums.OrderStatus;
@@ -15,6 +16,7 @@ import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.annotation.DirtiesContext;
 
 import java.math.BigDecimal;
@@ -37,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @Transactional
+@Import(TestSecurityConfig.class)
 public class UseCaseIntegrationWithContainersTest extends PostgresTestBase {
 
     @Autowired

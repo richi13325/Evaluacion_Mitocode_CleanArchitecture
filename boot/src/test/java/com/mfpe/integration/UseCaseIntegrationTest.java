@@ -1,5 +1,6 @@
 package com.mfpe.integration;
 
+import com.mfpe.config.TestSecurityConfig;
 import com.mfpe.exception.OrderDomainException;
 import com.mfpe.exception.OrderNotFoundException;
 import com.mfpe.model.entity.Order;
@@ -15,6 +16,7 @@ import com.mfpe.command.CreateOrderCommand;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.annotation.DirtiesContext;
 
 import java.math.BigDecimal;
@@ -37,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+@Import(TestSecurityConfig.class)
 public class UseCaseIntegrationTest {
 
     @Autowired
