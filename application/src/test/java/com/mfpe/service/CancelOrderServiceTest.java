@@ -9,6 +9,7 @@ import com.mfpe.model.enums.OrderStatus;
 import com.mfpe.model.vo.Money;
 import com.mfpe.model.vo.OrderId;
 import com.mfpe.port.out.FindOrderByIdPort;
+import com.mfpe.port.out.NotificationService;
 import com.mfpe.port.out.SaveOrderPort;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -31,6 +32,9 @@ class CancelOrderServiceTest {
 
     @Mock
     private FindOrderByIdPort findOrderByIdPort;
+
+    @Mock
+    private NotificationService notificationService;
 
     @InjectMocks
     private CancelOrderService cancelOrderService;
@@ -104,5 +108,19 @@ class CancelOrderServiceTest {
         verify(saveOrderPort, times(1)).save(argThat(o ->
                 OrderStatus.CANCELLED == o.getStatus()
         ));
+    }
+
+    @Test
+    void should_notify_after_successful_cancellation() {
+        // Arrange
+        Order order = Order.create("customer-1");
+        String orderId = order.getId().toString();
+        when(findOrderByIdPort.findById(OrderId.of(orderId))).thenReturn(Optional.of(order));
+
+        // Act
+        cancelOrderService.cancelOrder(orderId);
+
+        // Assert
+        verify(notificationService).notifyOrderStatusChange(eq(orderId), eq(OrderStatus.CANCELLED));
     }
 }

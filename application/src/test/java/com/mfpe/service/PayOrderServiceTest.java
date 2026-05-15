@@ -8,6 +8,7 @@ import com.mfpe.model.enums.OrderStatus;
 import com.mfpe.model.vo.Money;
 import com.mfpe.model.vo.OrderId;
 import com.mfpe.port.out.FindOrderByIdPort;
+import com.mfpe.port.out.NotificationService;
 import com.mfpe.port.out.PaymentGateway;
 import com.mfpe.port.out.SaveOrderPort;
 import org.junit.jupiter.api.Assertions;
@@ -35,6 +36,9 @@ class PayOrderServiceTest {
 
     @Mock
     private PaymentGateway paymentGateway;
+
+    @Mock
+    private NotificationService notificationService;
 
     @InjectMocks
     private PayOrderService payOrderService;
@@ -145,5 +149,23 @@ class PayOrderServiceTest {
         verify(saveOrderPort).save(argThat(o ->
                 OrderStatus.PAID == o.getStatus()
         ));
+    }
+
+    @Test
+    void should_notify_after_successful_payment() {
+        // Arrange
+        Order order = Order.create("customer-1");
+        order.addItem(new OrderItem("prod-1", "Product", 1,
+                Money.of(new BigDecimal("30.00"), "USD")));
+        String orderId = order.getId().toString();
+
+        when(findOrderByIdPort.findById(OrderId.of(orderId))).thenReturn(Optional.of(order));
+        when(paymentGateway.processPayment(eq(orderId), any(Money.class))).thenReturn(true);
+
+        // Act
+        payOrderService.payOrder(orderId);
+
+        // Assert
+        verify(notificationService).notifyOrderStatusChange(eq(orderId), eq(OrderStatus.PAID));
     }
 }
