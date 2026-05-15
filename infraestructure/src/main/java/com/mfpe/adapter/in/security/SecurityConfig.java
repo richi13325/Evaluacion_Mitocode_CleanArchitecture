@@ -46,6 +46,9 @@ public class SecurityConfig {
                         // Añadir items: ADMIN o USER
                         .requestMatchers(HttpMethod.POST, "/api/orders/*/items").hasAnyRole("ADMIN", "USER")
 
+                        // Consultar órdenes: cualquier usuario autenticado
+                        .requestMatchers(HttpMethod.GET, "/api/orders/**").authenticated()
+
                         // Cualquier otra petición: requiere autenticación
                         .anyRequest().authenticated()
                 )
